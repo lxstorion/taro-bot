@@ -1,3 +1,5 @@
 spring:
   application:
     name: taro-bot
+bot:
+  token: 8361067744:AAG9ieXC8Y2AApCRovFTcIRNjM7MAeFEiEg

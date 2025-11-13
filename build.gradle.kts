@@ -25,11 +25,17 @@ repositories {
 }
 
 dependencies {
+    // SPRING BOOT STARTERS
 	implementation("org.springframework.boot:spring-boot-starter-web")
+
+    // RUNTIME
 	compileOnly("org.projectlombok:lombok")
 	annotationProcessor("org.projectlombok:lombok")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // TELEGRAM BOT API
+    implementation("org.telegram:telegrambots:6.9.0")
 }
 
 tasks.withType<Test> {
