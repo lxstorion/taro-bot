@@ -5,7 +5,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.BotApiMethod;
+import org.telegram.telegrambots.meta.api.methods.PartialBotApiMethod;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
@@ -26,19 +28,22 @@ public class TaroLandTelegramBot extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update) {
+        List<Object> apiMethods = handleUpdate(update);
 
-        List<BotApiMethod<?>> botApiMethods = handleUpdate(update);
-
-        botApiMethods.forEach(botApiMethod -> {
+        apiMethods.forEach(apiMethod -> {
             try {
-                sendApiMethod(botApiMethod);
+                if (apiMethod instanceof BotApiMethod<?> method) {
+                    sendApiMethod(method);
+                }
+                else if (apiMethod instanceof SendPhoto sendPhoto) {
+                    execute(sendPhoto);
+                }
             } catch (TelegramApiException e) {
-
+                // TODO log this
                 System.out.println(e.getMessage());
 
             }
         });
-
     }
 
     @Override
@@ -46,9 +51,9 @@ public class TaroLandTelegramBot extends TelegramLongPollingBot {
         return "TaroLandBot";
     }
 
-    private List<BotApiMethod<?>> handleUpdate(Update update) {
+    private List<Object> handleUpdate(Update update) {
 
-        List<BotApiMethod<?>> apiMethods;
+        List<Object> apiMethods;
 
         try {
             apiMethods = commandDispatcher.dispatch(update);
