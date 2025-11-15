@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
+import org.telegram.telegrambots.meta.api.methods.PartialBotApiMethod;
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.telegram.telegrambots.meta.api.objects.Update;
@@ -21,7 +22,7 @@ public class StartCommandHandler implements CommandHandler {
     private final ResourceLoader resourceLoader;
 
     @Override
-    public List<Object> handle(Update update) {
+    public List<PartialBotApiMethod<?>> handle(Update update) {
 
         String message = loadStartMessage();
         InputFile image;

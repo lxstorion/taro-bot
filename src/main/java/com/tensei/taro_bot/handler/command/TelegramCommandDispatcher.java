@@ -3,6 +3,7 @@ package com.tensei.taro_bot.handler.command;
 import com.tensei.taro_bot.exception.CommandNotSupportedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.telegram.telegrambots.meta.api.methods.PartialBotApiMethod;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
@@ -15,7 +16,7 @@ public class TelegramCommandDispatcher {
 
     private final List<CommandHandler> commandHandlers;
 
-    public List<Object> dispatch(Update update) throws TelegramApiException {
+    public List<PartialBotApiMethod<?>> dispatch(Update update) throws TelegramApiException {
 
         String command = update.getMessage().getText();
 

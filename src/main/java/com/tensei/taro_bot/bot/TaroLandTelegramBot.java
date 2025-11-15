@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.BotApiMethod;
 import org.telegram.telegrambots.meta.api.methods.PartialBotApiMethod;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
@@ -28,22 +27,14 @@ public class TaroLandTelegramBot extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update) {
-        List<Object> apiMethods = handleUpdate(update);
 
-        apiMethods.forEach(apiMethod -> {
-            try {
-                if (apiMethod instanceof BotApiMethod<?> method) {
-                    sendApiMethod(method);
-                }
-                else if (apiMethod instanceof SendPhoto sendPhoto) {
-                    execute(sendPhoto);
-                }
-            } catch (TelegramApiException e) {
-                // TODO log this
-                System.out.println(e.getMessage());
+        try {
+            handleUpdate(update);
+        } catch (TelegramApiException e) {
+            // TODO: log
+            System.out.println(String.format("An error occurred: %s", e.getMessage()));
+        }
 
-            }
-        });
     }
 
     @Override
@@ -51,24 +42,19 @@ public class TaroLandTelegramBot extends TelegramLongPollingBot {
         return "TaroLandBot";
     }
 
-    private List<Object> handleUpdate(Update update) {
+    private void handleUpdate(Update update) throws TelegramApiException {
 
-        List<Object> apiMethods;
+        List<PartialBotApiMethod<?>> methods = commandDispatcher.dispatch(update);
 
-        try {
-            apiMethods = commandDispatcher.dispatch(update);
-        } catch (TelegramApiException e) {
-
-            return List.of(
-                    SendMessage.builder()
-                            .chatId(update.getMessage().getChatId())
-                            .text(e.getMessage())
-                            .build()
-            );
-
+        for (PartialBotApiMethod<?> method : methods) {
+            if (method instanceof SendPhoto sendPhoto) {
+                execute(sendPhoto);
+            }
+            else if (method instanceof BotApiMethod<?> botApiMethod) {
+                execute(botApiMethod);
+            }
         }
 
-        return apiMethods;
-
     }
+
 }
