@@ -2,16 +2,16 @@ package com.tensei.taro_bot.handler.command.impl;
 
 import com.tensei.taro_bot.handler.command.CommandHandler;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.ResourceLoader;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.PartialBotApiMethod;
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -19,19 +19,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StartCommandHandler implements CommandHandler {
 
-    private final ResourceLoader resourceLoader;
+    @Value("classpath:messages/start.txt")
+    private Resource messageResource;
+    @Value("classpath:img/start.jpg")
+    private Resource imageResource;
 
     @Override
-    public List<PartialBotApiMethod<?>> handle(Update update) {
+    public List<PartialBotApiMethod<?>> handle(Update update) throws TelegramApiException {
 
-        String message = loadStartMessage();
-        InputFile image;
-
-        try {
-            image = loadStartImage();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        var image = loadStartImage();
+        var message = loadStartMessage();
 
         SendPhoto sendPhoto = SendPhoto.builder()
                 .chatId(update.getMessage().getChatId())
@@ -48,25 +45,19 @@ public class StartCommandHandler implements CommandHandler {
         return "/start";
     }
 
-    private String loadStartMessage() {
-        ClassPathResource messageResource = new ClassPathResource("messages/start.txt");
-
-        String message = null;
-
-        try (InputStream is = messageResource.getInputStream()) {
-
-            message = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-
+    private String loadStartMessage() throws TelegramApiException {
+        try {
+            return messageResource.getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException e) {
-
+            throw new TelegramApiException("Could not load start message", e);
         }
-
-        return message;
     }
 
-    private InputFile loadStartImage() throws IOException {
-        ClassPathResource resource = new ClassPathResource("img/start.jpg");
-
-        return new InputFile(resource.getInputStream(), resource.getFilename());
+    private InputFile loadStartImage() throws TelegramApiException {
+        try {
+            return new InputFile(imageResource.getInputStream(), imageResource.getFilename());
+        } catch (IOException e) {
+            throw new TelegramApiException("Cannot load suitable image", e);
+        }
     }
 }
